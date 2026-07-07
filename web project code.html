@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Calculator Project</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/10.6.4/math.js"></script>
+
+<style>
+body {
+  font-family: monospace;
+  background: #e6e6e6; /* Light page background */
+  color: #000;
+  margin: 0;
+}
+
+/* Pages */
+.page { display: none; padding: 20px; min-height: 100vh; }
+.active { display: block; }
+
+/* Common box */
+.box {
+  max-width: 400px;
+  margin: 50px auto;
+  background: #ffffff; /* White box background */
+  padding: 25px;
+  border-radius: 12px;
+  text-align: center;
+  color: #000;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Large buttons like Get Started */
+.large-btn {
+  color: white;
+  padding: 14px;
+  font-size: 18px;
+  font-weight: bold;
+  width: 100%;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+  border: none;
+  margin: 10px 0;
+}
+.large-btn:hover { opacity: 0.85; }
+
+/* Specific button colors */
+.start-btn { background: #ff5722; }
+.login-btn { background: #0066cc; }
+.home-btn { background: #00aa55; }
+.logout { background: #cc0000; }
+.nav-btn { background: #0066cc; }
+.feedbackForm-btn { background: #ff9800; }
+
+/* Calculator input */
+#calc input {
+  width: 100%;
+  height: 60px;
+  font-size: 26px;
+  background: #f2f2f2;  /* Light input background */
+  color: #000;           /* Black text */
+  text-align: right;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+/* Result/output */
+#result {
+  background: #ffffff;   /* White background */
+  color: #000000;        /* Black text */
+  height: 50px;
+  font-size: 24px;
+  text-align: right;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+.bold { font-size: 32px; font-weight: bold; color: #ff5722; }
+
+/* Calculator layout */
+.calc-layout { display: grid; grid-template-columns: 3fr 1fr; gap: 10px; }
+
+/* Numbers */
+.numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+/* Operators vertical */
+.ops { display: grid; grid-template-rows: repeat(5, 60px); gap: 10px; }
+
+/* Calculator buttons colors */
+.num { background: #e8e2e2; color: #1f1616; height: 60px; }
+.del { background: #0066cc; color: #fff; height: 60px; }
+.clear { background: #cc0000; color: #fff; height: 60px; }
+.equal { background: #ff5722; color: #fff; height: 60px; }
+.mod { background: purple; color: #fff; height: 60px; }
+
+/* Operator colors */
+.add { background: #4caf50; color: #fff; }
+.sub { background: #ff9800; color: #fff; }
+.mul { background: #9c27b0; color: #fff; }
+.div { background: #03a9f4; color: #fff; }
+.percent { background: #ffa500; color: #fff; }
+
+/* Input fields */
+input, textarea { border: 1px solid #ccc; padding: 10px; border-radius: 8px; margin-bottom:10px; }
+textarea { resize: none; }
+</style>
+</head>
+
+<body>
+
+<!-- INDEX PAGE -->
+<div id="index" class="page active">
+  <div class="box">
+    <h1>Calculator Project</h1>
+    <p>Web-based Calculator</p>
+    <button class="large-btn start-btn" onclick="show('login')">Get Started</button>
+  </div>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="login" class="page">
+  <div class="box">
+    <h2>Login</h2>
+    <input id="user" placeholder="Username"><br>
+    <input id="pass" type="password" placeholder="Password"><br>
+    <button class="large-btn login-btn" onclick="login()">Login</button>
+    <p>Username: <b>Anil</b><br>Password: <b>123456</b></p>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div id="home" class="page">
+  <div class="box">
+    <h2>Home</h2>
+    <button class="large-btn home-btn" onclick="show('calc')">Calculator</button>
+    <button class="large-btn home-btn" onclick="show('about')">About</button>
+    <button class="large-btn home-btn" onclick="show('help')">Help</button>
+    <button class="large-btn home-btn" onclick="show('profile')">Profile</button>
+    <button class="large-btn feedbackForm-btn" onclick="show('validation')">Feedback Form</button>
+    <button class="large-btn logout" onclick="show('index')">Logout</button>
+  </div>
+</div>
+
+<!-- CALCULATOR PAGE -->
+<div id="calc" class="page">
+  <button class="large-btn nav-btn" onclick="show('home')">⬅ Back</button>
+  <input id="input" placeholder="Enter expression">
+  <div id="result">0</div>
+
+  <div class="calc-layout">
+    <!-- NUMBERS -->
+    <div class="numbers">
+      <button class="num" onclick="add('7')">7</button>
+      <button class="num" onclick="add('8')">8</button>
+      <button class="num" onclick="add('9')">9</button>
+      <button class="num" onclick="add('4')">4</button>
+      <button class="num" onclick="add('5')">5</button>
+      <button class="num" onclick="add('6')">6</button>
+      <button class="num" onclick="add('1')">1</button>
+      <button class="num" onclick="add('2')">2</button>
+      <button class="num" onclick="add('3')">3</button>
+      <button class="num" onclick="add('0')">0</button>
+      <button class="num" onclick="add('.')">.</button>
+      <button class="del" onclick="del()">⌫</button>
+      <button class="clear" onclick="clearAll()">AC</button>
+      <button class="mod" onclick="add('\\')">\</button>
+      <button class="equal" onclick="calculate()">=</button>
+    </div>
+
+    <!-- OPERATORS stacked vertically -->
+    <div class="ops">
+      <button class="add" onclick="add('+')">+</button>
+      <button class="sub" onclick="add('-')">−</button>
+      <button class="mul" onclick="add('*')">×</button>
+      <button class="div" onclick="add('/')">÷</button>
+      <button class="percent" onclick="add('%')">%</button>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="page">
+  <div class="box">
+    <h2>About</h2>
+    <p>Digital Calculator Project<br>Developed by Anil Kumar M M</p>
+    <button class="large-btn nav-btn" onclick="show('home')">⬅ Back</button>
+  </div>
+</div>
+
+<!-- HELP -->
+<div id="help" class="page">
+  <div class="box">
+    <h2>Help</h2>
+    <p>
+      + − × ÷ % \ are arithmetic operators<br>
+      AC clears all<br>
+      ⌫ deletes last digit<br>
+      = shows result
+    </p>
+    <button class="large-btn nav-btn" onclick="show('home')">⬅ Back</button>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="page">
+  <div class="box">
+    <h2>Profile</h2>
+    <p><b>User:</b> Anil Kumar M M</p>
+    <p><b>Project:</b> Calculator</p>
+    <p><b>Tech:</b> HTML, CSS, JS</p>
+    <button class="large-btn nav-btn" onclick="show('home')">⬅ Back</button>
+  </div>
+</div>
+
+<!-- FEEDBACK FORM -->
+<div id="validation" class="page">
+  <div class="box">
+    <h2>Feedback Form</h2>
+    <input id="fname" placeholder="Full Name"><br>
+    <input id="email" placeholder="Email"><br>
+    <input id="mobile" placeholder="Mobile Number"><br>
+    <textarea id="desc" placeholder="Description" rows="4"></textarea><br>
+    <button class="large-btn feedbackForm-btn" onclick="validateForm()">Submit</button>
+    <button class="large-btn nav-btn" onclick="show('home')">⬅ Back</button>
+  </div>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// Login
+function login() {
+  if (user.value === "Anil" && pass.value === "123456")
+    show('home');
+  else alert("Invalid Login");
+}
+
+// Calculator functions
+function add(v) { input.value += v; updateLive(); }
+function del() { input.value = input.value.slice(0, -1); updateLive(); }
+function clearAll() { input.value = ""; result.innerText = "0"; result.classList.remove('bold'); }
+
+function updateLive() {
+  try {
+    let expr = input.value.replace(/\\/g, '%');
+    result.innerText = math.evaluate(expr);
+    result.classList.remove('bold');
+  } catch { result.innerText = "0"; }
+}
+
+function calculate() {
+  try {
+    let expr = input.value.replace(/\\/g, '%');
+    result.innerText = math.evaluate(expr);
+    result.classList.add('bold');
+  } catch { result.innerText = "Error"; result.classList.add('bold'); }
+}
+
+// Feedback Form validation
+function validateForm() {
+  const name = document.getElementById('fname').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const mobile = document.getElementById('mobile').value.trim();
+  const desc = document.getElementById('desc').value.trim();
+
+  if (name === "") { alert("Please enter your name"); return false; }
+
+  const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$/;
+  if (!emailPattern.test(email)) { alert("Please enter a valid email"); return false; }
+
+  const mobilePattern = /^[0-9]{10}$/;
+  if (!mobilePattern.test(mobile)) { alert("Please enter a valid 10-digit mobile number"); return false; }
+
+  if (desc === "") { alert("Please enter a description"); return false; }
+
+  alert("Feedback submitted successfully!\nThank you, " + name);
+  document.getElementById('fname').value = "";
+  document.getElementById('email').value = "";
+  document.getElementById('mobile').value = "";
+  document.getElementById('desc').value = "";
+  show('home');
+}
+
+// Live update calculator input
+input.addEventListener('input', updateLive);
+</script>
+
+</body>
+</html>
